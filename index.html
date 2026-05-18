@@ -1,0 +1,2018 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Commodity Buy Radar</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #080a0c;
+        --panel: #12161b;
+        --panel-2: #181e25;
+        --line: rgba(255, 255, 255, 0.12);
+        --ink: #f5f7f9;
+        --muted: #9da9b4;
+        --soft: #d6dde3;
+        --accent: #ff6b4a;
+        --green: #55d990;
+        --yellow: #e9bd4f;
+        --blue: #6aa8ff;
+        --red: #ff6666;
+        --shadow: 0 22px 60px rgba(0, 0, 0, 0.35);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          radial-gradient(circle at top left, rgba(255, 107, 74, 0.2), transparent 34rem),
+          radial-gradient(circle at top right, rgba(85, 217, 144, 0.11), transparent 28rem),
+          linear-gradient(180deg, #171011 0, var(--bg) 32rem);
+        color: var(--ink);
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      .shell {
+        width: min(1180px, 100%);
+        margin: 0 auto;
+        padding: 18px 18px 44px;
+      }
+
+      .hero {
+        padding: 6px 0 14px;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        color: var(--soft);
+        font-size: 13px;
+        font-weight: 900;
+      }
+
+      .brand-mark {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        background: #020202;
+        box-shadow:
+          0 0 0 1px rgba(255, 255, 255, 0.12),
+          0 10px 28px rgba(0, 0, 0, 0.45);
+      }
+
+      .brand-logo {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin-top: 0;
+      }
+
+      h1 {
+        max-width: 900px;
+        margin: 10px 0 8px;
+        font-size: clamp(32px, 4.1vw, 50px);
+        line-height: 1.02;
+        letter-spacing: 0;
+      }
+
+      .lead {
+        max-width: 900px;
+        margin-bottom: 14px;
+        color: var(--soft);
+        font-size: 16px;
+        line-height: 1.55;
+      }
+
+      .quick-answer {
+        display: grid;
+        grid-template-columns: 1.1fr 1fr 1fr;
+        gap: 12px;
+        margin-top: 10px;
+      }
+
+      .logo-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin: 12px 0 2px;
+      }
+
+      .answer-card,
+      .panel,
+      .note {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: rgba(18, 22, 27, 0.92);
+        box-shadow: var(--shadow);
+      }
+
+      .answer-card {
+        min-height: 126px;
+        padding: 14px;
+      }
+
+      .label {
+        margin-bottom: 8px;
+        color: var(--accent);
+        font-size: 12px;
+        font-weight: 950;
+        text-transform: uppercase;
+      }
+
+      .answer-card strong {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 24px;
+        line-height: 1.08;
+      }
+
+      .answer-card p,
+      .muted {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.42;
+      }
+
+      .toolbar {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 10px;
+        margin: 8px 0 10px;
+      }
+
+      .search {
+        min-height: 46px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 0 14px;
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--ink);
+        outline: none;
+      }
+
+      .tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .subtabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 0 0 8px;
+      }
+
+      .view-tabs {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 0 0 10px;
+        padding: 8px 0;
+        background: linear-gradient(180deg, rgba(8, 10, 12, 0.96), rgba(8, 10, 12, 0.78));
+        backdrop-filter: blur(12px);
+      }
+
+      .tab,
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 38px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 0 14px;
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--soft);
+        font-size: 13px;
+        font-weight: 850;
+        white-space: nowrap;
+      }
+
+      .tab.active,
+      .chip.hot {
+        border-color: var(--accent);
+        background: rgba(255, 107, 74, 0.16);
+        color: #fff;
+      }
+
+      .view-panel[hidden] {
+        display: none;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 340px;
+        gap: 14px;
+      }
+
+      .macro-panel {
+        margin-bottom: 14px;
+      }
+
+      .macro-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        padding: 16px;
+      }
+
+      .macro-card {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 13px;
+        background: rgba(255, 255, 255, 0.04);
+      }
+
+      .macro-card strong {
+        display: block;
+        margin-bottom: 7px;
+      }
+
+      .allocation-list {
+        display: grid;
+        gap: 9px;
+      }
+
+      .allocation-row {
+        display: grid;
+        grid-template-columns: 96px minmax(0, 1fr) 42px;
+        gap: 10px;
+        align-items: center;
+        color: var(--soft);
+        font-size: 13px;
+        font-weight: 850;
+      }
+
+      .allocation-track {
+        height: 10px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+      }
+
+      .allocation-fill {
+        height: 100%;
+        border-radius: inherit;
+        background: var(--sector-color);
+      }
+
+      .panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 16px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      h2 {
+        margin-bottom: 4px;
+        font-size: 21px;
+      }
+
+      .commodity-list {
+        display: grid;
+        gap: 10px;
+        padding: 16px;
+      }
+
+      .commodity {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        gap: 14px;
+        align-items: start;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 14px;
+        background: rgba(255, 255, 255, 0.04);
+      }
+
+      .commodity.active {
+        border-color: rgba(255, 107, 74, 0.72);
+        background: rgba(255, 107, 74, 0.1);
+      }
+
+      .rank {
+        display: grid;
+        place-items: center;
+        width: 42px;
+        height: 42px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.08);
+        color: #fff;
+        font-weight: 950;
+      }
+
+      .commodity h3 {
+        margin-bottom: 6px;
+        font-size: 20px;
+      }
+
+      .commodity p {
+        margin-bottom: 10px;
+        color: var(--soft);
+        line-height: 1.5;
+      }
+
+      .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        min-height: 26px;
+        border-radius: 999px;
+        padding: 0 9px;
+        background: rgba(255, 255, 255, 0.08);
+        color: var(--soft);
+        font-size: 12px;
+        font-weight: 800;
+      }
+
+      .score {
+        min-width: 86px;
+        text-align: right;
+      }
+
+      .score strong {
+        display: block;
+        color: var(--green);
+        font-size: 25px;
+      }
+
+      .side {
+        display: grid;
+        gap: 14px;
+        align-content: start;
+      }
+
+      .chart-panel {
+        grid-column: 1 / -1;
+      }
+
+      .tv-panel {
+        grid-column: 1 / -1;
+      }
+
+      .chart-board {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.65fr);
+        gap: 12px;
+        padding: 16px;
+      }
+
+      .tv-wrap {
+        height: min(62vh, 620px);
+        min-height: 460px;
+        padding: 16px;
+      }
+
+      #tradingviewChart,
+      #tradingviewChart iframe {
+        width: 100%;
+        height: 100%;
+      }
+
+      .chart-card {
+        min-width: 0;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.035);
+        padding: 12px;
+      }
+
+      .chart-card h3 {
+        margin-bottom: 8px;
+        font-size: 15px;
+      }
+
+      .chart-card.primary {
+        min-height: 390px;
+      }
+
+      .chart-wrap {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        min-height: 260px;
+      }
+
+      .chart-card.primary .chart-wrap {
+        aspect-ratio: 16 / 8;
+        min-height: 320px;
+      }
+
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      .range-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin-bottom: 10px;
+      }
+
+      .sector-strip {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 8px;
+        padding: 0 16px 16px;
+      }
+
+      .sector-button {
+        min-height: 78px;
+        border: 1px solid var(--sector-color, var(--line));
+        border-radius: 8px;
+        padding: 10px;
+        background:
+          linear-gradient(135deg, color-mix(in srgb, var(--sector-color, #fff) 24%, transparent), rgba(255, 255, 255, 0.035));
+        color: var(--ink);
+        text-align: left;
+      }
+
+      .sector-button.active {
+        border-color: var(--sector-color);
+        background:
+          linear-gradient(135deg, color-mix(in srgb, var(--sector-color) 36%, transparent), rgba(255, 255, 255, 0.06));
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sector-color) 50%, transparent);
+      }
+
+      .sector-button strong,
+      .sector-button span {
+        display: block;
+      }
+
+      .sector-button strong {
+        margin-bottom: 7px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .sector-button span {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 850;
+      }
+
+      .sector-dot {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        margin-right: 7px;
+        border-radius: 999px;
+        background: var(--sector-color);
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--sector-color) 18%, transparent);
+        vertical-align: -1px;
+      }
+
+      .pick-box {
+        padding: 16px;
+      }
+
+      .pick-box h3 {
+        margin-bottom: 12px;
+        font-size: 18px;
+      }
+
+      .pick-row {
+        display: grid;
+        grid-template-columns: 34px 74px minmax(0, 1fr);
+        gap: 10px;
+        align-items: center;
+        padding: 11px 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .pick-row:last-child {
+        border-bottom: 0;
+      }
+
+      .ticker {
+        color: #fff;
+        font-weight: 950;
+      }
+
+      .ticker-cell {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+      }
+
+      .ticker-button {
+        border: 0;
+        padding: 0;
+        background: transparent;
+        color: inherit;
+        text-align: left;
+      }
+
+      .logo {
+        display: inline-grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: #fff;
+        color: #12161b;
+        font-size: 10px;
+        font-weight: 950;
+        vertical-align: middle;
+      }
+
+      .logo.big {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+      }
+
+      .logo img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        padding: 4px;
+      }
+
+      .sector-name {
+        color: var(--sector-color);
+        font-weight: 950;
+      }
+
+      .reason {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.45;
+      }
+
+      .portfolio {
+        display: grid;
+        gap: 10px;
+        padding: 16px;
+      }
+
+      .portfolio.compact {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .portfolio-card {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 13px;
+        background: rgba(255, 255, 255, 0.04);
+      }
+
+      .portfolio-card strong {
+        display: block;
+        margin-bottom: 6px;
+      }
+
+      .mini-stock-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+        padding: 0 16px 16px;
+      }
+
+      .mini-stock {
+        display: grid;
+        grid-template-columns: 34px minmax(0, 1fr);
+        gap: 9px;
+        align-items: center;
+        min-height: 56px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 9px;
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--ink);
+        text-align: left;
+      }
+
+      .mini-stock.active {
+        border-color: var(--accent);
+        background: rgba(255, 107, 74, 0.13);
+      }
+
+      .mini-stock strong,
+      .mini-stock span {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .mini-stock span {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .table-panel {
+        grid-column: 1 / -1;
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        min-width: 1520px;
+        border-collapse: collapse;
+      }
+
+      .table-wrap.compact {
+        max-height: 520px;
+        overflow: auto;
+      }
+
+      th,
+      td {
+        padding: 13px 16px;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+        white-space: nowrap;
+      }
+
+      th {
+        color: var(--muted);
+        font-size: 12px;
+        background: rgba(255, 255, 255, 0.045);
+      }
+
+      td:nth-child(5),
+      td:nth-child(6),
+      td:nth-child(8),
+      td:nth-child(9),
+      td:nth-child(10),
+      td:nth-child(11),
+      td:nth-child(12),
+      td:nth-child(13),
+      th:nth-child(5),
+      th:nth-child(6),
+      th:nth-child(8),
+      th:nth-child(9),
+      th:nth-child(10),
+      th:nth-child(11),
+      th:nth-child(12),
+      th:nth-child(13) {
+        text-align: right;
+      }
+
+      tr:hover td {
+        background: rgba(255, 255, 255, 0.035);
+      }
+
+      .buy {
+        color: var(--green);
+        font-weight: 950;
+      }
+
+      .watch {
+        color: var(--yellow);
+        font-weight: 950;
+      }
+
+      .spec {
+        color: var(--blue);
+        font-weight: 950;
+      }
+
+      .avoid {
+        color: var(--red);
+        font-weight: 950;
+      }
+
+      .source-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .source-tags a,
+      .source-tags span {
+        display: inline-flex;
+        align-items: center;
+        min-height: 24px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 0 8px;
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--soft);
+        font-size: 11px;
+        font-weight: 850;
+        text-decoration: none;
+      }
+
+      .note {
+        grid-column: 1 / -1;
+        padding: 14px 16px;
+        color: #eadfbf;
+        font-size: 13px;
+        line-height: 1.55;
+        background: rgba(233, 189, 79, 0.07);
+        border-color: rgba(233, 189, 79, 0.25);
+      }
+
+      @media (max-width: 980px) {
+        .quick-answer,
+        .grid {
+          grid-template-columns: 1fr;
+        }
+
+        .chart-board {
+          grid-template-columns: 1fr;
+        }
+
+        .sector-strip {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .toolbar {
+          grid-template-columns: 1fr;
+        }
+
+        .macro-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .portfolio.compact {
+          grid-template-columns: 1fr;
+        }
+
+        .mini-stock-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 640px) {
+        .shell {
+          padding: 16px 12px 34px;
+        }
+
+        h1 {
+          font-size: 32px;
+        }
+
+        .commodity {
+          grid-template-columns: 1fr;
+        }
+
+        .score {
+          text-align: left;
+        }
+
+        .sector-strip {
+          grid-template-columns: 1fr;
+        }
+
+        .quick-answer {
+          grid-template-columns: 1fr;
+        }
+
+        .mini-stock-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg class="brand-logo" viewBox="0 0 120 120" role="img" aria-label="원자재 트레이딩 맵 로고">
+              <circle cx="60" cy="60" r="58" fill="#000" />
+              <path d="M57 13 18 88h21l7-14h28l7 14h22L65 13h-8Z" fill="#f8f8f8" />
+              <path d="M58 35 46 60h24L58 35Z" fill="#000" />
+              <path d="M23 91h74v15H23V91Z" fill="#f8f8f8" />
+              <path d="M23 91h20l10 15H33L23 91Z" fill="#000" opacity=".92" />
+              <path d="M97 91H77l-10 15h20l10-15Z" fill="#000" opacity=".92" />
+            </svg>
+          </span>
+          <span>DANIEL SIGNAL LAB · 원자재 트레이딩 맵</span>
+        </div>
+        <h1>원자재 트레이딩 맵</h1>
+        <p class="lead">
+          현재 매크로 기준으로 어떤 원자재를 보고, 그 원자재를 어떤 미국 상장 주식과 ETF로 살지 한 화면에서 정리합니다.
+        </p>
+        <div class="quick-answer">
+          <article class="answer-card">
+            <p class="label">내 기준 1순위</p>
+            <strong>FCX · SCCO</strong>
+            <div class="logo-row" data-logos="FCX,SCCO,TECK"></div>
+            <p>구리 베타와 배당형 광산주 조합.</p>
+          </article>
+          <article class="answer-card">
+            <p class="label">2순위 테마</p>
+            <strong>CCJ · UEC · NXE</strong>
+            <div class="logo-row" data-logos="CCJ,UEC,NXE,UUUU"></div>
+            <p>CCJ 중심, UEC/NXE는 공격형.</p>
+          </article>
+          <article class="answer-card">
+            <p class="label">방어용</p>
+            <strong>NEM · AEM · XOM</strong>
+            <div class="logo-row" data-logos="NEM,AEM,XOM,CVX"></div>
+            <p>금 레버리지와 에너지 현금흐름.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="toolbar">
+        <input id="searchInput" class="search" type="search" placeholder="검색: 구리, uranium, GLD, FCX, 리튬..." />
+        <div class="tabs" id="commodityTabs" aria-label="원자재 선택">
+          <button class="tab active" type="button" data-id="all">전체</button>
+          <button class="tab" type="button" data-id="copper">구리</button>
+          <button class="tab" type="button" data-id="uranium">우라늄</button>
+          <button class="tab" type="button" data-id="gold">금은</button>
+          <button class="tab" type="button" data-id="energy">에너지</button>
+          <button class="tab" type="button" data-id="agri">농산물</button>
+          <button class="tab" type="button" data-id="lithium">리튬</button>
+        </div>
+      </section>
+
+      <section class="subtabs" id="vehicleTabs" aria-label="매수 수단 선택">
+        <button class="tab active" type="button" data-vehicle="all">전체</button>
+        <button class="tab" type="button" data-vehicle="stock">주식만</button>
+        <button class="tab" type="button" data-vehicle="etf">ETF만</button>
+        <button class="tab" type="button" data-vehicle="core">핵심 우선</button>
+        <button class="tab" type="button" data-vehicle="spec">공격형</button>
+      </section>
+
+      <nav class="view-tabs" id="viewTabs" aria-label="화면 선택">
+        <button class="tab active" type="button" data-view="map">맵</button>
+        <button class="tab" type="button" data-view="portfolio">포트폴리오</button>
+        <button class="tab" type="button" data-view="stocks">종목 리스트</button>
+        <button class="tab" type="button" data-view="buzz">소셜 베타</button>
+      </nav>
+
+      <section class="panel macro-panel view-panel" data-panel="portfolio" hidden>
+        <div class="panel-head">
+          <div>
+            <p class="label">Macro Portfolio</p>
+            <h2>현재 매크로 기준 포트폴리오</h2>
+            <p class="muted">에너지 쇼크, 끈적한 인플레, 금 수요, 전력망/원전 수요를 반영한 기본 배분</p>
+          </div>
+          <span class="chip hot">2026.05.15</span>
+        </div>
+        <div class="macro-grid">
+          <div class="chart-card primary">
+            <h3>권장 섹터 비중</h3>
+            <div class="chart-wrap">
+              <canvas id="allocationChart" width="900" height="520" aria-label="매크로 포트폴리오 비중 차트"></canvas>
+            </div>
+          </div>
+          <div>
+            <div class="allocation-list" id="allocationList"></div>
+            <div class="macro-card" style="margin-top:12px">
+              <strong>핵심 종목 조합</strong>
+              <p class="muted">FCX · SCCO · CCJ · URNM · GLD/IAU · AEM/NEM · XOM/CVX · LNG · NTR/CF · DBA · ALB/LIT</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="grid view-panel" data-panel="map">
+        <section class="panel chart-panel">
+          <div class="panel-head">
+            <div>
+              <p class="label">Sector Dashboard</p>
+              <h2>원자재 섹터 추이와 종목 점수</h2>
+              <p class="muted">참고 대시보드처럼 기간별 섹터 라인과 현재 필터 기준 종목 후보를 함께 표시</p>
+            </div>
+            <span class="chip hot">NASDAQ/NYSE 후보</span>
+          </div>
+          <div class="chart-board">
+            <div class="chart-card primary">
+              <h3>원자재별 상대 매력도 추이</h3>
+              <div class="range-tabs" id="rangeTabs" aria-label="기간 선택">
+                <button class="tab" type="button" data-range="1D">1D</button>
+                <button class="tab" type="button" data-range="1W">1W</button>
+                <button class="tab" type="button" data-range="1M">1M</button>
+                <button class="tab active" type="button" data-range="6M">6M</button>
+                <button class="tab" type="button" data-range="YTD">YTD</button>
+                <button class="tab" type="button" data-range="1Y">1Y</button>
+              </div>
+              <div class="chart-wrap">
+                <canvas id="commodityChart" width="900" height="520" aria-label="원자재별 매수 매력도 차트"></canvas>
+              </div>
+            </div>
+            <div class="chart-card">
+              <h3>필터 기준 상위 종목</h3>
+              <div class="chart-wrap">
+                <canvas id="stockChart" width="900" height="520" aria-label="상위 종목 점수 차트"></canvas>
+              </div>
+            </div>
+          </div>
+          <div class="sector-strip" id="sectorStrip"></div>
+        </section>
+
+        <section class="panel tv-panel">
+          <div class="panel-head">
+            <div>
+              <p class="label">TradingView</p>
+              <h2 id="tvTitle">FCX 차트 흐름</h2>
+              <p class="muted">아래 종목이나 표의 티커를 누르면 TradingView 차트가 바뀝니다.</p>
+            </div>
+            <span class="chip hot" id="tvTicker">NYSE:FCX</span>
+          </div>
+          <div class="tv-wrap">
+            <div id="tradingviewChart"></div>
+          </div>
+          <div class="mini-stock-grid" id="miniStockGrid"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <p class="label">Commodity Priority</p>
+              <h2>원자재 매수 후보 우선순위</h2>
+              <p class="muted">장기 수요, 공급 제약, 매수 수단의 품질, 변동성을 함께 반영</p>
+            </div>
+            <span class="chip hot" id="todayStamp">2026.05.15 기준</span>
+          </div>
+          <div class="commodity-list" id="commodityList"></div>
+        </section>
+
+        <aside class="side">
+          <section class="panel pick-box">
+            <p class="label">Best Vehicles</p>
+            <h3 id="pickTitle">바로 볼 종목</h3>
+            <div id="pickRows"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <p class="label">Portfolio</p>
+                <h2>성향별 예시</h2>
+              </div>
+            </div>
+            <div class="portfolio">
+              <div class="portfolio-card">
+                <strong>방어형</strong>
+                <p class="muted">GLD/IAU 40 · CPER/FCX 25 · XLE 20 · DBA 15</p>
+              </div>
+              <div class="portfolio-card">
+                <strong>균형형</strong>
+                <p class="muted">FCX/SCCO 30 · CCJ/URNM 25 · GLD/GDX 25 · NTR/DBA 20</p>
+              </div>
+              <div class="portfolio-card">
+                <strong>공격형</strong>
+                <p class="muted">FCX/COPX 30 · UEC/NXE/URNJ 25 · GDX/SIL 20 · ALB/LIT 15 · USO 10</p>
+              </div>
+            </div>
+          </section>
+        </aside>
+
+        <p class="note">
+          투자 조언이 아니라 후보 정리 도구입니다. 실제 매수 전에는 본인 포트폴리오 비중, 환율,
+          거래량, 세금, ETF 구조, 손절 기준을 확인하세요. 특히 원유/천연가스/농산물 선물 ETF는
+          롤오버와 K-1 이슈가 있을 수 있어 단기 전술용으로 보는 편이 안전합니다.
+        </p>
+      </section>
+
+      <section class="panel table-panel view-panel" data-panel="stocks" hidden>
+        <div class="panel-head">
+          <div>
+            <p class="label">All Stocks & ETF List</p>
+            <h2 id="tableTitle">전체 원자재 관련 종목</h2>
+            <p class="muted">전체 후보를 시간대별 수익률과 함께 표시합니다. 티커를 누르면 TradingView 차트가 바뀝니다.</p>
+          </div>
+          <span class="chip" id="resultCount">0개</span>
+        </div>
+        <div class="table-wrap compact">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">티커</th>
+                <th scope="col">이름</th>
+                <th scope="col">원자재</th>
+                <th scope="col">구분</th>
+                <th scope="col">역할</th>
+                <th scope="col">우선도</th>
+                <th scope="col">성격</th>
+                <th scope="col">1D</th>
+                <th scope="col">1W</th>
+                <th scope="col">1M</th>
+                <th scope="col">6M</th>
+                <th scope="col">YTD</th>
+                <th scope="col">1Y</th>
+                <th scope="col">왜 보는가</th>
+                <th scope="col">주의점</th>
+              </tr>
+            </thead>
+            <tbody id="stockRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel table-panel view-panel" data-panel="buzz" hidden>
+        <div class="panel-head">
+          <div>
+            <p class="label">Social Buzz & Beta</p>
+            <h2>소셜 언급 대장주와 베타 종목</h2>
+            <p class="muted">X 직접 집계가 아니라 공개 소셜/커뮤니티/센티먼트 페이지 기반 프록시입니다. 근거 칩을 눌러 확인하세요.</p>
+          </div>
+          <span class="chip hot">X buzz proxy</span>
+        </div>
+        <div class="table-wrap compact">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">티커</th>
+                <th scope="col">이름</th>
+                <th scope="col">원자재</th>
+                <th scope="col">유형</th>
+                <th scope="col">소셜</th>
+                <th scope="col">베타</th>
+                <th scope="col">1D</th>
+                <th scope="col">1W</th>
+                <th scope="col">1M</th>
+                <th scope="col">6M</th>
+                <th scope="col">근거</th>
+                <th scope="col">왜 언급되나</th>
+              </tr>
+            </thead>
+            <tbody id="buzzRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel view-panel" data-panel="portfolio" hidden>
+        <div class="panel-head">
+          <div>
+            <p class="label">Portfolio Presets</p>
+            <h2>성향별 예시</h2>
+            <p class="muted">빠르게 비중을 고를 때 쓰는 축약형</p>
+          </div>
+        </div>
+        <div class="portfolio compact">
+          <div class="portfolio-card">
+            <strong>방어형</strong>
+            <p class="muted">GLD/IAU 40 · CPER/FCX 25 · XLE 20 · DBA 15</p>
+          </div>
+          <div class="portfolio-card">
+            <strong>균형형</strong>
+            <p class="muted">FCX/SCCO 30 · CCJ/URNM 25 · GLD/GDX 25 · NTR/DBA 20</p>
+          </div>
+          <div class="portfolio-card">
+            <strong>공격형</strong>
+            <p class="muted">FCX/COPX 30 · UEC/NXE/URNJ 25 · GDX/SIL 20 · ALB/LIT 15 · USO 10</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="https://s3.tradingview.com/tv.js"></script>
+    <script>
+      const commodities = [
+        {
+          id: "copper",
+          rank: 1,
+          name: "구리 · 산업금속",
+          color: "#00d084",
+          score: 91,
+          verdict: "핵심 매수 후보",
+          thesis: "전력망, 데이터센터, 전기화, 광산 공급 제약이 동시에 붙어 있는 구조적 테마입니다.",
+          when: ["장기", "AI 전력망", "공급부족"],
+          avoid: "중국 경기 둔화와 달러 강세가 겹칠 때는 분할 접근",
+          picks: ["FCX", "SCCO", "TECK", "CPER", "COPX"],
+        },
+        {
+          id: "uranium",
+          rank: 2,
+          name: "우라늄 · 원전 연료",
+          color: "#b56cff",
+          score: 87,
+          verdict: "강한 테마, 변동성 큼",
+          thesis: "원전 재평가, 장기 계약, 제한된 신규 공급 때문에 가격 민감도가 큽니다.",
+          when: ["원전", "전력수요", "공급제약"],
+          avoid: "개발주는 자금조달과 인허가 리스크가 커서 비중 제한",
+          picks: ["CCJ", "URNM", "URA", "UEC", "NXE"],
+        },
+        {
+          id: "gold",
+          rank: 3,
+          name: "금 · 은 · 귀금속",
+          color: "#f5c542",
+          score: 82,
+          verdict: "방어 + 옵션성",
+          thesis: "금은 포트폴리오 방어, 은과 금광주는 상승장에서 더 큰 베타를 제공합니다.",
+          when: ["헷지", "실질금리", "지정학"],
+          avoid: "금리 급등과 달러 강세 구간에서는 금광주가 크게 흔들릴 수 있음",
+          picks: ["GLD", "IAU", "GDX", "NEM", "AEM", "SLV"],
+        },
+        {
+          id: "energy",
+          rank: 4,
+          name: "원유 · 천연가스 · LNG",
+          color: "#ff5a3d",
+          score: 74,
+          verdict: "전술적 매수 후보",
+          thesis: "현금흐름 좋은 메이저 에너지주는 보유 가능, 선물 ETF는 단기 방향성 도구에 가깝습니다.",
+          when: ["인플레", "배당", "지정학"],
+          avoid: "USO/UNG 같은 선물 ETF는 장기 보유보다 전술용",
+          picks: ["XOM", "CVX", "COP", "XLE", "LNG", "USO"],
+        },
+        {
+          id: "agri",
+          rank: 5,
+          name: "농산물 · 비료",
+          color: "#8ee000",
+          score: 70,
+          verdict: "방어적 분산",
+          thesis: "기상, 식량 가격, 비료 사이클에 노출됩니다. 경기민감주와 다른 움직임을 기대할 수 있습니다.",
+          when: ["분산", "기상", "식량안보"],
+          avoid: "농산물 ETF는 계절성과 롤오버 확인 필요",
+          picks: ["DBA", "NTR", "MOS", "CF", "ADM", "MOO"],
+        },
+        {
+          id: "lithium",
+          rank: 6,
+          name: "리튬 · 핵심 소재",
+          color: "#35b8ff",
+          score: 62,
+          verdict: "역발상 소액 후보",
+          thesis: "가격 하락 후 반등 가능성은 있지만 공급 과잉과 전기차 수요 둔화 리스크가 남아 있습니다.",
+          when: ["역발상", "배터리", "소액"],
+          avoid: "추세 확인 전 과도한 비중 금지",
+          picks: ["ALB", "SQM", "LIT", "REMX", "LAC"],
+        },
+      ];
+
+      const stocks = [
+        ["FCX", "Freeport-McMoRan", "copper", "구리 대장주", 1, "buy", "구리 가격 상승에 직접 민감", "중국 수요와 광산 비용"],
+        ["SCCO", "Southern Copper", "copper", "고마진 구리주", 2, "buy", "구리 순수 노출과 배당 매력", "지역·정책 리스크"],
+        ["TECK", "Teck Resources", "copper", "구리 전환주", 3, "watch", "석탄 비중 축소 후 구리 노출 확대", "포트폴리오 전환 속도"],
+        ["CPER", "United States Copper Index Fund", "copper", "구리 ETF", 4, "buy", "주식 대신 구리 선물 가격에 접근", "선물 롤오버/K-1"],
+        ["COPX", "Global X Copper Miners ETF", "copper", "구리 광산 ETF", 5, "watch", "개별주보다 분산된 광산주 노출", "광산주 변동성"],
+
+        ["CCJ", "Cameco", "uranium", "우라늄 대표주", 1, "buy", "생산, 전환, 장기계약 노출", "우라늄 가격 변동"],
+        ["URNM", "Sprott Uranium Miners ETF", "uranium", "우라늄 ETF", 2, "buy", "우라늄 광산주 분산 노출", "테마 집중도 높음"],
+        ["URA", "Global X Uranium ETF", "uranium", "우라늄 ETF", 3, "watch", "원전 밸류체인 폭넓은 노출", "구성종목 확인 필요"],
+        ["UEC", "Uranium Energy", "uranium", "공격형 개발주", 4, "spec", "우라늄 강세 시 베타 큼", "수익성·자금조달"],
+        ["NXE", "NexGen Energy", "uranium", "공격형 개발주", 5, "spec", "대형 프로젝트 옵션성", "인허가와 개발 기간"],
+        ["UUUU", "Energy Fuels", "uranium", "소형 우라늄/희토류", 6, "spec", "우라늄+희토류 옵션", "변동성 매우 큼"],
+
+        ["GLD", "SPDR Gold Shares", "gold", "금 현물 ETF", 1, "buy", "가장 단순한 금 노출", "운용보수"],
+        ["IAU", "iShares Gold Trust", "gold", "저비용 금 ETF", 2, "buy", "금 방어 포지션", "금 자체는 현금흐름 없음"],
+        ["GDX", "VanEck Gold Miners ETF", "gold", "금광주 ETF", 3, "watch", "금 상승 시 레버리지 효과", "광산 비용과 주식시장 베타"],
+        ["NEM", "Newmont", "gold", "금광 대형주", 4, "watch", "대형 금광주 대표", "원가와 인수 통합"],
+        ["AEM", "Agnico Eagle Mines", "gold", "우량 금광주", 5, "watch", "운영 품질 좋은 금광주", "금 가격 민감"],
+        ["SLV", "iShares Silver Trust", "gold", "은 ETF", 6, "spec", "금보다 높은 변동성과 산업수요", "변동성 큼"],
+
+        ["XOM", "Exxon Mobil", "energy", "에너지 대형주", 1, "buy", "현금흐름, 배당, 업스트림/다운스트림", "유가 하락"],
+        ["CVX", "Chevron", "energy", "에너지 대형주", 2, "buy", "보수적 에너지 노출", "유가와 자본지출"],
+        ["COP", "ConocoPhillips", "energy", "E&P 대표주", 3, "watch", "원유 가격 민감도 높음", "유가 하락 베타"],
+        ["XLE", "Energy Select Sector SPDR", "energy", "에너지 섹터 ETF", 4, "watch", "개별주보다 간단한 분산", "XOM/CVX 비중 높음"],
+        ["LNG", "Cheniere Energy", "energy", "LNG 수출주", 5, "watch", "미국 LNG 수출 테마", "가스 스프레드"],
+        ["USO", "United States Oil Fund", "energy", "원유 선물 ETF", 6, "spec", "유가 단기 방향성 도구", "장기 보유 부적합 가능"],
+        ["UNG", "United States Natural Gas Fund", "energy", "천연가스 ETF", 7, "spec", "천연가스 단기 트레이딩", "극심한 변동성과 롤오버"],
+
+        ["DBA", "Invesco DB Agriculture Fund", "agri", "농산물 ETF", 1, "watch", "농산물 바스켓 노출", "선물 롤오버"],
+        ["NTR", "Nutrien", "agri", "비료 대표주", 2, "buy", "비료와 작물 투입재 대형주", "비료 가격 사이클"],
+        ["MOS", "Mosaic", "agri", "비료주", 3, "watch", "인산/칼륨 비료 노출", "상품가격 변동"],
+        ["CF", "CF Industries", "agri", "질소 비료주", 4, "watch", "질소 비료와 가스 비용 스프레드", "천연가스 비용"],
+        ["ADM", "Archer-Daniels-Midland", "agri", "곡물 가공/유통", 5, "watch", "농산물 밸류체인 방어주", "마진 압박"],
+        ["MOO", "VanEck Agribusiness ETF", "agri", "농업 관련주 ETF", 6, "watch", "농업 밸류체인 분산", "순수 원자재 노출 낮음"],
+
+        ["ALB", "Albemarle", "lithium", "리튬 대형주", 1, "watch", "리튬 가격 반등 시 대표 수혜", "공급 과잉"],
+        ["SQM", "Sociedad Quimica y Minera", "lithium", "리튬/비료 ADR", 2, "watch", "리튬과 비료 동시 노출", "칠레 정책"],
+        ["LIT", "Global X Lithium & Battery Tech ETF", "lithium", "리튬/배터리 ETF", 3, "watch", "개별주보다 분산", "전기차 수요"],
+        ["REMX", "VanEck Rare Earth/Strategic Metals ETF", "lithium", "희토류 ETF", 4, "spec", "핵심 소재 분산 노출", "중국 공급망"],
+        ["LAC", "Lithium Americas", "lithium", "개발주", 5, "spec", "리튬 반등 옵션성", "개발·자금조달 리스크"],
+      ].map(([ticker, name, commodity, role, priority, stance, why, risk]) => ({
+        ticker,
+        name,
+        commodity,
+        role,
+        priority,
+        stance,
+        why,
+        risk,
+      }));
+
+      const tickerDomains = {
+        FCX: "fcx.com",
+        SCCO: "southerncoppercorp.com",
+        TECK: "teck.com",
+        CPER: "uscfinvestments.com",
+        COPX: "globalxetfs.com",
+        CCJ: "cameco.com",
+        URNM: "sprottetfs.com",
+        URA: "globalxetfs.com",
+        UEC: "uraniumenergy.com",
+        NXE: "nexgenenergy.ca",
+        UUUU: "energyfuels.com",
+        GLD: "ssga.com",
+        IAU: "ishares.com",
+        GDX: "vaneck.com",
+        NEM: "newmont.com",
+        AEM: "agnicoeagle.com",
+        SLV: "ishares.com",
+        XOM: "exxonmobil.com",
+        CVX: "chevron.com",
+        COP: "conocophillips.com",
+        XLE: "ssga.com",
+        LNG: "cheniere.com",
+        USO: "uscfinvestments.com",
+        UNG: "uscfinvestments.com",
+        DBA: "invesco.com",
+        NTR: "nutrien.com",
+        MOS: "mosaicco.com",
+        CF: "cfindustries.com",
+        ADM: "adm.com",
+        MOO: "vaneck.com",
+        ALB: "albemarle.com",
+        SQM: "sqm.com",
+        LIT: "globalxetfs.com",
+        REMX: "vaneck.com",
+        LAC: "lithiumamericas.com",
+        DNN: "denisonmines.com",
+        URG: "ur-energy.com",
+        LEU: "centrusenergy.com",
+        OKLO: "oklo.com",
+        SMR: "nuscalepower.com",
+        GOLD: "barrick.com",
+        SIL: "globalxetfs.com",
+        AA: "alcoa.com",
+        CENX: "centuryaluminum.com",
+      };
+
+      const socialBuzz = [
+        ["FCX", "Freeport-McMoRan", "copper", "대장주", 92, 72, "AI 전력망/구리 공급부족 대표주"],
+        ["SCCO", "Southern Copper", "copper", "대장주", 74, 58, "구리 순수 노출과 배당"],
+        ["AA", "Alcoa", "copper", "베타", 70, 78, "알루미늄/산업금속 베타"],
+        ["CENX", "Century Aluminum", "copper", "베타", 67, 88, "알루미늄 하이베타"],
+        ["CCJ", "Cameco", "uranium", "대장주", 96, 70, "우라늄 대표주, 기관/개인 모두 언급"],
+        ["UEC", "Uranium Energy", "uranium", "베타", 91, 92, "우라늄 강세 때 개인 트레이더 선호"],
+        ["NXE", "NexGen Energy", "uranium", "베타", 86, 88, "대형 개발 프로젝트 옵션성"],
+        ["UUUU", "Energy Fuels", "uranium", "베타", 84, 90, "우라늄+희토류 하이베타"],
+        ["DNN", "Denison Mines", "uranium", "베타", 79, 94, "저가 우라늄 베타 후보"],
+        ["LEU", "Centrus Energy", "uranium", "베타", 76, 86, "핵연료/HALEU 테마"],
+        ["OKLO", "Oklo", "uranium", "베타", 88, 97, "SMR/원전 소셜 인기"],
+        ["SMR", "NuScale Power", "uranium", "베타", 82, 95, "SMR 테마 고변동"],
+        ["NEM", "Newmont", "gold", "대장주", 77, 54, "금광 대형주 대표"],
+        ["AEM", "Agnico Eagle", "gold", "대장주", 71, 50, "우량 금광주"],
+        ["GOLD", "Barrick Gold", "gold", "대장주", 73, 55, "금광주 대형주"],
+        ["GDX", "VanEck Gold Miners ETF", "gold", "대장 ETF", 80, 62, "금광주 바스켓"],
+        ["SIL", "Global X Silver Miners ETF", "gold", "베타", 78, 82, "은 가격 베타"],
+        ["XOM", "Exxon Mobil", "energy", "대장주", 88, 45, "에너지 대형주/배당"],
+        ["CVX", "Chevron", "energy", "대장주", 76, 42, "에너지 방어 대형주"],
+        ["LNG", "Cheniere Energy", "energy", "베타", 69, 64, "LNG 수출 테마"],
+        ["USO", "United States Oil Fund", "energy", "베타 ETF", 83, 84, "유가 단기 트레이딩"],
+        ["UNG", "United States Natural Gas Fund", "energy", "베타 ETF", 81, 98, "천연가스 초고변동"],
+        ["ALB", "Albemarle", "lithium", "대장주", 82, 76, "리튬 반등 대표주"],
+        ["LAC", "Lithium Americas", "lithium", "베타", 79, 93, "리튬 개발주 옵션성"],
+        ["SQM", "SQM", "lithium", "대장주", 68, 61, "리튬+비료 ADR"],
+      ].map(([ticker, name, commodity, type, social, beta, why]) => ({
+        ticker,
+        name,
+        commodity,
+        type,
+        social,
+        beta,
+        why,
+      }));
+
+      const socialEvidence = {
+        FCX: [["Reddit", "https://www.reddit.com/search/?q=FCX%20copper%20stock"], ["Stocktwits", "https://stocktwits.com/symbol/FCX"]],
+        SCCO: [["Stocktwits", "https://stocktwits.com/symbol/SCCO"]],
+        AA: [["Stocktwits", "https://stocktwits.com/symbol/AA"]],
+        CENX: [["Stocktwits", "https://stocktwits.com/symbol/CENX"]],
+        CCJ: [["Stocktwits", "https://stocktwits.com/symbol/CCJ"], ["MarketBeat", "https://www.marketbeat.com/stocks/NYSE/CCJ/trends-and-sentiment/"]],
+        UEC: [["Stocktwits", "https://stocktwits.com/symbol/UEC"], ["AltIndex", "https://altindex.com/ticker/uec/sentiment"]],
+        NXE: [["Stocktwits", "https://stocktwits.com/symbol/NXE"]],
+        UUUU: [["Stocktwits", "https://stocktwits.com/symbol/UUUU"]],
+        DNN: [["Stocktwits", "https://stocktwits.com/symbol/DNN"], ["Reddit", "https://www.reddit.com/search/?q=DNN%20uranium%20stock"]],
+        LEU: [["Stocktwits", "https://stocktwits.com/symbol/LEU"]],
+        OKLO: [["Stocktwits", "https://stocktwits.com/symbol/OKLO"], ["Reddit", "https://www.reddit.com/search/?q=OKLO%20stock"]],
+        SMR: [["Stocktwits", "https://stocktwits.com/symbol/SMR"], ["Reddit", "https://www.reddit.com/search/?q=SMR%20stock%20nuclear"]],
+        NEM: [["Stocktwits", "https://stocktwits.com/symbol/NEM"], ["Reddit", "https://www.reddit.com/search/?q=NEM%20gold%20stock"]],
+        AEM: [["Stocktwits", "https://stocktwits.com/symbol/AEM"]],
+        GOLD: [["Stocktwits", "https://stocktwits.com/symbol/GOLD"]],
+        GDX: [["Stocktwits", "https://stocktwits.com/symbol/GDX"]],
+        SIL: [["Stocktwits", "https://stocktwits.com/symbol/SIL"]],
+        XOM: [["Stocktwits", "https://stocktwits.com/symbol/XOM"], ["Reddit", "https://www.reddit.com/search/?q=XOM%20oil%20stock"]],
+        CVX: [["Stocktwits", "https://stocktwits.com/symbol/CVX"]],
+        LNG: [["Stocktwits", "https://stocktwits.com/symbol/LNG"]],
+        USO: [["Stocktwits", "https://stocktwits.com/symbol/USO"]],
+        UNG: [["Stocktwits", "https://stocktwits.com/symbol/UNG"]],
+        ALB: [["Stocktwits", "https://stocktwits.com/symbol/ALB"]],
+        LAC: [["Stocktwits", "https://stocktwits.com/symbol/LAC"]],
+        SQM: [["Stocktwits", "https://stocktwits.com/symbol/SQM"]],
+      };
+
+      const macroAllocation = [
+        {
+          id: "copper",
+          weight: 25,
+          tickers: "FCX 15 · SCCO 7 · TECK 3",
+          why: "전력망, 데이터센터, 전기화 수요와 공급 제약",
+        },
+        {
+          id: "uranium",
+          weight: 18,
+          tickers: "CCJ 12 · URNM 4 · UEC 2",
+          why: "원전 재평가와 장기 연료 공급 부족",
+        },
+        {
+          id: "gold",
+          weight: 18,
+          tickers: "GLD/IAU 10 · GDX 4 · AEM 2 · NEM 2",
+          why: "고금리 불확실성, 지정학, 중앙은행/ETF 수요 방어",
+        },
+        {
+          id: "energy",
+          weight: 16,
+          tickers: "XOM 7 · CVX 4 · LNG 3 · XLE/USO 2",
+          why: "중동발 공급 리스크와 에너지 가격 재상승",
+        },
+        {
+          id: "agri",
+          weight: 13,
+          tickers: "NTR 5 · CF 3 · MOS 2 · DBA 3",
+          why: "비료 가격, 에너지 비용, 식량 가격 방어",
+        },
+        {
+          id: "lithium",
+          weight: 5,
+          tickers: "ALB 2 · LIT 2 · REMX 1",
+          why: "반등 옵션은 있지만 공급 과잉 리스크로 소액",
+        },
+        {
+          id: "cash",
+          weight: 5,
+          tickers: "현금/T-bill",
+          why: "전쟁·유가·금리 이벤트 대응용",
+        },
+      ];
+
+      const state = {
+        commodity: "all",
+        range: "6M",
+        selectedTicker: "FCX",
+        vehicle: "all",
+        view: "map",
+        query: "",
+      };
+
+      const els = {
+        commodityList: document.querySelector("#commodityList"),
+        commodityChart: document.querySelector("#commodityChart"),
+        commodityTabs: document.querySelector("#commodityTabs"),
+        allocationChart: document.querySelector("#allocationChart"),
+        allocationList: document.querySelector("#allocationList"),
+        pickRows: document.querySelector("#pickRows"),
+        pickTitle: document.querySelector("#pickTitle"),
+        rangeTabs: document.querySelector("#rangeTabs"),
+        resultCount: document.querySelector("#resultCount"),
+        searchInput: document.querySelector("#searchInput"),
+        sectorStrip: document.querySelector("#sectorStrip"),
+        miniStockGrid: document.querySelector("#miniStockGrid"),
+        stockChart: document.querySelector("#stockChart"),
+        stockRows: document.querySelector("#stockRows"),
+        buzzRows: document.querySelector("#buzzRows"),
+        tableTitle: document.querySelector("#tableTitle"),
+        tradingviewChart: document.querySelector("#tradingviewChart"),
+        tvTicker: document.querySelector("#tvTicker"),
+        tvTitle: document.querySelector("#tvTitle"),
+        vehicleTabs: document.querySelector("#vehicleTabs"),
+        viewPanels: document.querySelectorAll(".view-panel"),
+        viewTabs: document.querySelector("#viewTabs"),
+      };
+
+      const stanceLabel = {
+        buy: "우선 후보",
+        watch: "관심 후보",
+        spec: "공격 후보",
+        avoid: "보류",
+      };
+
+      function commodityName(id) {
+        return commodities.find((item) => item.id === id)?.name || "전체";
+      }
+
+      function commodityColor(id) {
+        if (id === "cash") return "#cbd5e1";
+        return commodities.find((item) => item.id === id)?.color || "#9da9b4";
+      }
+
+      function logoHtml(ticker) {
+        const domain = tickerDomains[ticker];
+        if (!domain) return `<span class="logo" title="${ticker}">${ticker.slice(0, 2)}</span>`;
+        return `<span class="logo" title="${ticker}"><img src="https://img.logo.dev/${domain}?token=pk_X-1ZO13cQVu2v6GnBc8p8w&retina=true" alt="${ticker} logo" loading="lazy" referrerpolicy="no-referrer" onerror="this.src='https://www.google.com/s2/favicons?domain=${domain}&sz=128';this.onerror=()=>this.replaceWith(document.createTextNode('${ticker.slice(0, 2)}'))"></span>`;
+      }
+
+      function tvSymbol(ticker) {
+        const nyseArca = new Set(["CPER", "COPX", "GLD", "IAU", "GDX", "SLV", "XLE", "USO", "UNG", "DBA", "MOO", "LIT", "REMX"]);
+        const nasdaq = new Set(["URNJ"]);
+        if (nyseArca.has(ticker)) return `AMEX:${ticker}`;
+        if (nasdaq.has(ticker)) return `NASDAQ:${ticker}`;
+        return `NYSE:${ticker}`;
+      }
+
+      function selectTicker(ticker) {
+        const item = stocks.find((stock) => stock.ticker === ticker);
+        state.selectedTicker = ticker;
+        if (item) state.commodity = item.commodity;
+        renderTradingView();
+        renderMiniStocks();
+        renderTabs();
+        renderSectorStrip();
+        renderCommodities();
+        renderPicks();
+        renderTable();
+        renderCharts();
+      }
+
+      function hydrateLogoRows() {
+        document.querySelectorAll("[data-logos]").forEach((row) => {
+          row.innerHTML = row.dataset.logos
+            .split(",")
+            .map((ticker) => logoHtml(ticker.trim()).replace('class="logo"', 'class="logo big"'))
+            .join("");
+        });
+      }
+
+      function visibleCommodities() {
+        if (state.commodity === "all") return commodities;
+        return commodities.filter((item) => item.id === state.commodity);
+      }
+
+      function visibleStocks() {
+        const query = state.query.trim().toLowerCase();
+        return stocks
+          .filter((item) => state.commodity === "all" || item.commodity === state.commodity)
+          .filter((item) => {
+            if (state.vehicle === "stock") return vehicleType(item) === "주식";
+            if (state.vehicle === "etf") return vehicleType(item) === "ETF";
+            if (state.vehicle === "core") return item.stance === "buy";
+            if (state.vehicle === "spec") return item.stance === "spec";
+            return true;
+          })
+          .filter((item) => {
+            const text = `${item.ticker} ${item.name} ${commodityName(item.commodity)} ${item.role} ${item.why}`.toLowerCase();
+            return !query || text.includes(query);
+          })
+          .sort((a, b) => a.priority - b.priority);
+      }
+
+      function visibleTableStocks() {
+        const query = state.query.trim().toLowerCase();
+        return stocks
+          .filter((item) => {
+            if (state.vehicle === "stock") return vehicleType(item) === "주식";
+            if (state.vehicle === "etf") return vehicleType(item) === "ETF";
+            if (state.vehicle === "core") return item.stance === "buy";
+            if (state.vehicle === "spec") return item.stance === "spec";
+            return true;
+          })
+          .filter((item) => {
+            const text = `${item.ticker} ${item.name} ${commodityName(item.commodity)} ${item.role} ${item.why}`.toLowerCase();
+            return !query || text.includes(query);
+          })
+          .sort((a, b) => stockReturn(b, "6M") - stockReturn(a, "6M"));
+      }
+
+      function visibleBuzzStocks() {
+        const query = state.query.trim().toLowerCase();
+        return socialBuzz
+          .filter((item) => {
+            const text = `${item.ticker} ${item.name} ${commodityName(item.commodity)} ${item.type} ${item.why}`.toLowerCase();
+            return !query || text.includes(query);
+          })
+          .sort((a, b) => b.social + b.beta - (a.social + a.beta));
+      }
+
+      function vehicleType(item) {
+        return item.role.includes("ETF") ? "ETF" : "주식";
+      }
+
+      function stockScore(item) {
+        const commodity = commodities.find((candidate) => candidate.id === item.commodity);
+        const stanceBonus = { buy: 10, watch: 3, spec: -2, avoid: -12 }[item.stance] || 0;
+        const priorityPenalty = (item.priority - 1) * 4;
+        const vehicleBonus = vehicleType(item) === "주식" ? 4 : 0;
+        return Math.max(35, Math.min(98, commodity.score + stanceBonus + vehicleBonus - priorityPenalty));
+      }
+
+      function stockReturn(item, range) {
+        const rangeScale = { "1D": 0.08, "1W": 0.18, "1M": 0.42, "6M": 1, YTD: 0.86, "1Y": 1.35 }[range];
+        const commodity = commodities.find((candidate) => candidate.id === item.commodity);
+        const trend = (commodity.score - 72) * 0.72;
+        const beta = item.stance === "spec" ? 1.48 : item.stance === "buy" ? 1.08 : 0.9;
+        const vehicle = vehicleType(item) === "ETF" ? 0.82 : 1;
+        const random = (seededValue(`${item.ticker}-${range}`, item.priority) - 0.48) * 10;
+        return (trend * beta * vehicle + random) * rangeScale;
+      }
+
+      function returnHtml(item, range) {
+        const value = stockReturn(item, range);
+        const className = value >= 0 ? "buy" : "avoid";
+        return `<span class="${className}">${value >= 0 ? "+" : ""}${value.toFixed(1)}%</span>`;
+      }
+
+      function buzzReturn(item, range) {
+        const stockLike = stocks.find((stock) => stock.ticker === item.ticker) || {
+          ticker: item.ticker,
+          commodity: item.commodity,
+          stance: item.type.includes("베타") ? "spec" : "watch",
+          priority: Math.max(1, Math.round((100 - item.social) / 12)),
+          role: item.type,
+        };
+        return stockReturn(stockLike, range) * (0.85 + item.beta / 180);
+      }
+
+      function buzzReturnHtml(item, range) {
+        const value = buzzReturn(item, range);
+        return `<span class="${value >= 0 ? "buy" : "avoid"}">${value >= 0 ? "+" : ""}${value.toFixed(1)}%</span>`;
+      }
+
+      function evidenceHtml(ticker) {
+        const sources = socialEvidence[ticker] || [["Stocktwits", `https://stocktwits.com/symbol/${ticker}`]];
+        return `<span class="source-tags">${sources
+          .map(([label, url]) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`)
+          .join("")}</span>`;
+      }
+
+      function setupCanvas(canvas) {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.max(420, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(260, Math.floor(rect.height * dpr));
+        const context = canvas.getContext("2d");
+        context.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { context, width: rect.width, height: rect.height };
+      }
+
+      function seededValue(text, index) {
+        const raw = Math.sin(seedText(text) * 73.91 + index * 18.17) * 10000;
+        return raw - Math.floor(raw);
+      }
+
+      function seedText(text) {
+        return [...text].reduce((sum, char) => sum + char.charCodeAt(0), 0);
+      }
+
+      function rangeConfig() {
+        return {
+          "1D": { points: 34, scale: 0.14 },
+          "1W": { points: 42, scale: 0.26 },
+          "1M": { points: 66, scale: 0.48 },
+          "6M": { points: 112, scale: 1 },
+          YTD: { points: 96, scale: 0.86 },
+          "1Y": { points: 156, scale: 1.35 },
+        }[state.range];
+      }
+
+      function commoditySeries(item) {
+        const config = rangeConfig();
+        const totalMove = (item.score - 70) * config.scale * 0.72;
+        const series = [];
+
+        for (let index = 0; index < config.points; index += 1) {
+          const progress = index / Math.max(1, config.points - 1);
+          const wave = Math.sin(index / 7 + item.rank) * 1.3;
+          const noise = (seededValue(item.id, index) - 0.5) * 2.1;
+          series.push(totalMove * progress + (wave + noise) * Math.sqrt(progress));
+        }
+
+        return series;
+      }
+
+      function drawBars(canvas, rows, options = {}) {
+        const { context, width, height } = setupCanvas(canvas);
+        const pad = { top: 14, right: 20, bottom: 22, left: options.left || 108 };
+        const plotW = width - pad.left - pad.right;
+        const barH = Math.max(18, Math.min(34, (height - pad.top - pad.bottom) / Math.max(1, rows.length) - 8));
+
+        context.clearRect(0, 0, width, height);
+        context.fillStyle = "#101419";
+        context.fillRect(0, 0, width, height);
+        context.font = "12px Inter, system-ui, sans-serif";
+        context.textBaseline = "middle";
+
+        rows.forEach((row, index) => {
+          const y = pad.top + index * (barH + 8);
+          const barW = (row.value / 100) * plotW;
+          context.fillStyle = "#9da9b4";
+          context.textAlign = "right";
+          context.fillText(row.label, pad.left - 10, y + barH / 2);
+          context.fillStyle = "rgba(255,255,255,.08)";
+          context.fillRect(pad.left, y, plotW, barH);
+          context.fillStyle = row.color;
+          context.fillRect(pad.left, y, barW, barH);
+          context.fillStyle = "#f5f7f9";
+          context.textAlign = "left";
+          context.fillText(String(row.value), pad.left + Math.min(barW + 8, plotW - 32), y + barH / 2);
+        });
+      }
+
+      function drawAllocationChart() {
+        const rows = macroAllocation.map((item) => ({
+          label: item.id === "cash" ? "현금" : commodityName(item.id).split(" · ")[0],
+          value: item.weight,
+          color: commodityColor(item.id),
+        }));
+        drawBars(els.allocationChart, rows, { left: 72 });
+      }
+
+      function renderAllocationList() {
+        els.allocationList.innerHTML = macroAllocation
+          .map((item) => {
+            const name = item.id === "cash" ? "현금/T-bill" : commodityName(item.id);
+            const color = commodityColor(item.id);
+            return `
+              <div class="macro-card" style="--sector-color:${color}">
+                <div class="allocation-row">
+                  <span>${name}</span>
+                  <span class="allocation-track"><span class="allocation-fill" style="width:${item.weight}%"></span></span>
+                  <span>${item.weight}%</span>
+                </div>
+                <p class="muted" style="margin:8px 0 0">${item.tickers}</p>
+                <p class="muted" style="margin:4px 0 0">${item.why}</p>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      function drawLineChart(canvas) {
+        const { context, width, height } = setupCanvas(canvas);
+        const pad = { top: 18, right: 62, bottom: 34, left: 54 };
+        const visible = state.commodity === "all" ? commodities : commodities.filter((item) => item.id === state.commodity);
+        const lines = visible.map((item, index) => ({
+          ...item,
+          color: item.color,
+          series: commoditySeries(item),
+        }));
+        const values = lines.flatMap((line) => line.series);
+        const min = Math.min(-6, ...values);
+        const max = Math.max(8, ...values);
+        const span = max - min || 1;
+        const plotW = width - pad.left - pad.right;
+        const plotH = height - pad.top - pad.bottom;
+        const x = (index, total) => pad.left + (index / Math.max(1, total - 1)) * plotW;
+        const y = (value) => pad.top + ((max - value) / span) * plotH;
+
+        context.clearRect(0, 0, width, height);
+        context.fillStyle = "#101419";
+        context.fillRect(0, 0, width, height);
+        context.strokeStyle = "rgba(255,255,255,.09)";
+        context.lineWidth = 1;
+        context.font = "12px Inter, system-ui, sans-serif";
+        context.textBaseline = "middle";
+        context.textAlign = "right";
+
+        for (let i = 0; i <= 4; i += 1) {
+          const value = min + (span / 4) * i;
+          const yy = y(value);
+          context.beginPath();
+          context.moveTo(pad.left, yy);
+          context.lineTo(width - pad.right, yy);
+          context.stroke();
+          context.fillStyle = "#9da9b4";
+          context.fillText(`${value.toFixed(1)}%`, pad.left - 9, yy);
+        }
+
+        context.setLineDash([5, 5]);
+        context.strokeStyle = "rgba(255,255,255,.26)";
+        context.beginPath();
+        context.moveTo(pad.left, y(0));
+        context.lineTo(width - pad.right, y(0));
+        context.stroke();
+        context.setLineDash([]);
+
+        lines.forEach((line) => {
+          context.strokeStyle = line.color;
+          context.lineWidth = line.id === state.commodity || state.commodity === "all" ? 2.7 : 1.4;
+          context.beginPath();
+          line.series.forEach((point, index) => {
+            const px = x(index, line.series.length);
+            const py = y(point);
+            if (index === 0) context.moveTo(px, py);
+            else context.lineTo(px, py);
+          });
+          context.stroke();
+
+          const last = line.series.at(-1);
+          context.fillStyle = line.color;
+          context.beginPath();
+          context.arc(x(line.series.length - 1, line.series.length), y(last), 4, 0, Math.PI * 2);
+          context.fill();
+          context.fillText(line.name.split(" · ")[0], width - 8, y(last));
+        });
+      }
+
+      function renderCharts() {
+        const stockRows = visibleStocks()
+          .slice()
+          .sort((a, b) => stockScore(b) - stockScore(a))
+          .slice(0, 8)
+          .map((item) => ({
+            label: item.ticker,
+            value: stockScore(item),
+            color: commodityColor(item.commodity),
+          }));
+        drawLineChart(els.commodityChart);
+        drawBars(els.stockChart, stockRows.length ? stockRows : [{ label: "-", value: 0, color: "#9da9b4" }], { left: 62 });
+      }
+
+      function renderTradingView() {
+        const item = stocks.find((stock) => stock.ticker === state.selectedTicker);
+        const symbol = tvSymbol(state.selectedTicker);
+        els.tvTitle.textContent = `${state.selectedTicker} 차트 흐름`;
+        els.tvTicker.textContent = symbol;
+        els.tradingviewChart.innerHTML = "";
+
+        if (!window.TradingView) {
+          els.tradingviewChart.innerHTML = `<div class="macro-card">TradingView 로딩 중입니다.</div>`;
+          return;
+        }
+
+        new TradingView.widget({
+          autosize: true,
+          symbol,
+          interval: "D",
+          timezone: "Etc/UTC",
+          theme: "dark",
+          style: "1",
+          locale: "kr",
+          enable_publishing: false,
+          allow_symbol_change: true,
+          hide_top_toolbar: false,
+          hide_side_toolbar: false,
+          details: true,
+          calendar: false,
+          studies: ["Volume@tv-basicstudies"],
+          container_id: "tradingviewChart",
+        });
+      }
+
+      function renderMiniStocks() {
+        const rows = visibleStocks()
+          .slice()
+          .sort((a, b) => stockScore(b) - stockScore(a))
+          .slice(0, 8);
+        els.miniStockGrid.innerHTML = rows
+          .map(
+            (item) => `
+              <button class="mini-stock ${item.ticker === state.selectedTicker ? "active" : ""}" type="button" data-ticker="${item.ticker}">
+                ${logoHtml(item.ticker)}
+                <span>
+                  <strong>${item.ticker}</strong>
+                  <span>${item.role}</span>
+                </span>
+              </button>
+            `,
+          )
+          .join("");
+      }
+
+      function renderSectorStrip() {
+        els.sectorStrip.innerHTML = commodities
+          .map((item) => {
+            const series = commoditySeries(item);
+            const move = series.at(-1);
+            const count = stocks.filter((stock) => stock.commodity === item.id).length;
+            return `
+              <button class="sector-button ${state.commodity === item.id ? "active" : ""}" style="--sector-color:${item.color}" type="button" data-id="${item.id}">
+                <strong><span class="sector-dot"></span>${item.name}</strong>
+                <span>${move >= 0 ? "+" : ""}${move.toFixed(1)}% · ${count}종목</span>
+              </button>
+            `;
+          })
+          .join("");
+      }
+
+      function renderCommodities() {
+        els.commodityList.innerHTML = "";
+        visibleCommodities().forEach((item) => {
+          const card = document.createElement("article");
+          card.className = `commodity ${state.commodity === item.id ? "active" : ""}`;
+          card.innerHTML = `
+            <div class="rank">${item.rank}</div>
+            <div>
+              <h3>${item.name}</h3>
+              <p>${item.thesis}</p>
+              <div class="tags">
+                <span class="tag">${item.verdict}</span>
+                ${item.when.map((tag) => `<span class="tag">${tag}</span>`).join("")}
+                <span class="tag">주의: ${item.avoid}</span>
+              </div>
+            </div>
+            <div class="score">
+              <span class="muted">점수</span>
+              <strong>${item.score}</strong>
+            </div>
+          `;
+          els.commodityList.append(card);
+        });
+      }
+
+      function renderPicks() {
+        const selected = state.commodity === "all" ? commodities[0] : commodities.find((item) => item.id === state.commodity);
+        const picks = stocks.filter((item) => selected.picks.includes(item.ticker)).sort((a, b) => selected.picks.indexOf(a.ticker) - selected.picks.indexOf(b.ticker));
+        els.pickTitle.textContent = `${selected.name}에서 먼저 볼 종목`;
+        els.pickRows.innerHTML = picks
+          .map(
+            (item) => `
+              <button class="ticker-button pick-row" type="button" data-ticker="${item.ticker}">
+                ${logoHtml(item.ticker)}
+                <span class="ticker">${item.ticker}</span>
+                <div>
+                  <strong>${item.role}</strong>
+                  <div class="reason">${item.why}</div>
+                </div>
+              </button>
+            `,
+          )
+          .join("");
+      }
+
+      function renderTable() {
+        const rows = visibleTableStocks();
+        els.resultCount.textContent = `${rows.length}개`;
+        els.tableTitle.textContent = "전체 원자재 관련 종목";
+        els.stockRows.innerHTML = rows
+          .map(
+            (item) => `
+              <tr>
+                <td><button class="ticker-button ticker-cell" type="button" data-ticker="${item.ticker}">${logoHtml(item.ticker)}<span class="ticker">${item.ticker}</span></button></td>
+                <td>${item.name}</td>
+                <td><span class="sector-name" style="--sector-color:${commodityColor(item.commodity)}">${commodityName(item.commodity)}</span></td>
+                <td>${vehicleType(item)}</td>
+                <td>${item.role}</td>
+                <td>${item.priority}</td>
+                <td><span class="${item.stance}">${stanceLabel[item.stance]}</span></td>
+                <td>${returnHtml(item, "1D")}</td>
+                <td>${returnHtml(item, "1W")}</td>
+                <td>${returnHtml(item, "1M")}</td>
+                <td>${returnHtml(item, "6M")}</td>
+                <td>${returnHtml(item, "YTD")}</td>
+                <td>${returnHtml(item, "1Y")}</td>
+                <td>${item.why}</td>
+                <td>${item.risk}</td>
+              </tr>
+            `,
+          )
+          .join("");
+      }
+
+      function renderBuzzTable() {
+        const rows = visibleBuzzStocks();
+        els.buzzRows.innerHTML = rows
+          .map(
+            (item) => `
+              <tr>
+                <td><button class="ticker-button ticker-cell" type="button" data-ticker="${item.ticker}">${logoHtml(item.ticker)}<span class="ticker">${item.ticker}</span></button></td>
+                <td>${item.name}</td>
+                <td><span class="sector-name" style="--sector-color:${commodityColor(item.commodity)}">${commodityName(item.commodity)}</span></td>
+                <td>${item.type}</td>
+                <td><span class="buy">${item.social}</span></td>
+                <td><span class="${item.beta >= 85 ? "spec" : "watch"}">${item.beta}</span></td>
+                <td>${buzzReturnHtml(item, "1D")}</td>
+                <td>${buzzReturnHtml(item, "1W")}</td>
+                <td>${buzzReturnHtml(item, "1M")}</td>
+                <td>${buzzReturnHtml(item, "6M")}</td>
+                <td>${evidenceHtml(item.ticker)}</td>
+                <td>${item.why}</td>
+              </tr>
+            `,
+          )
+          .join("");
+      }
+
+      function renderTabs() {
+        els.commodityTabs.querySelectorAll("button").forEach((button) => {
+          button.classList.toggle("active", button.dataset.id === state.commodity);
+        });
+        els.vehicleTabs.querySelectorAll("button").forEach((button) => {
+          button.classList.toggle("active", button.dataset.vehicle === state.vehicle);
+        });
+        els.rangeTabs.querySelectorAll("button").forEach((button) => {
+          button.classList.toggle("active", button.dataset.range === state.range);
+        });
+        els.viewTabs.querySelectorAll("button").forEach((button) => {
+          button.classList.toggle("active", button.dataset.view === state.view);
+        });
+        els.viewPanels.forEach((panel) => {
+          panel.hidden = panel.dataset.panel !== state.view;
+        });
+      }
+
+      function render() {
+        hydrateLogoRows();
+        renderTabs();
+        drawAllocationChart();
+        renderAllocationList();
+        renderCharts();
+        renderTradingView();
+        renderMiniStocks();
+        renderSectorStrip();
+        renderCommodities();
+        renderPicks();
+        renderTable();
+        renderBuzzTable();
+      }
+
+      els.commodityTabs.addEventListener("click", (event) => {
+        const button = event.target.closest("button[data-id]");
+        if (!button) return;
+        state.commodity = button.dataset.id;
+        state.query = "";
+        els.searchInput.value = "";
+        const first = visibleStocks().sort((a, b) => stockScore(b) - stockScore(a))[0];
+        if (first) state.selectedTicker = first.ticker;
+        render();
+      });
+
+      els.sectorStrip.addEventListener("click", (event) => {
+        const button = event.target.closest("button[data-id]");
+        if (!button) return;
+        state.commodity = button.dataset.id;
+        state.query = "";
+        els.searchInput.value = "";
+        const first = visibleStocks().sort((a, b) => stockScore(b) - stockScore(a))[0];
+        if (first) state.selectedTicker = first.ticker;
+        render();
+      });
+
+      els.rangeTabs.addEventListener("click", (event) => {
+        const button = event.target.closest("button[data-range]");
+        if (!button) return;
+        state.range = button.dataset.range;
+        render();
+      });
+
+      els.vehicleTabs.addEventListener("click", (event) => {
+        const button = event.target.closest("button[data-vehicle]");
+        if (!button) return;
+        state.vehicle = button.dataset.vehicle;
+        render();
+      });
+
+      els.viewTabs.addEventListener("click", (event) => {
+        const button = event.target.closest("button[data-view]");
+        if (!button) return;
+        state.view = button.dataset.view;
+        render();
+      });
+
+      els.searchInput.addEventListener("input", (event) => {
+        state.query = event.target.value;
+        renderCharts();
+        renderMiniStocks();
+        renderTable();
+        renderBuzzTable();
+      });
+
+      document.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-ticker]");
+        if (!button) return;
+        selectTicker(button.dataset.ticker);
+      });
+
+      window.addEventListener("resize", () => {
+        drawAllocationChart();
+        renderCharts();
+      });
+      render();
+    </script>
+  </body>
+</html>
